@@ -108,46 +108,35 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="ContainerBorder" Background="{TemplateBinding Background}" CornerRadius="20" Padding="15,0">
+                    <Border x:Name="ContainerBorder" Background="Transparent" CornerRadius="20" Padding="15,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="30" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <!-- Icon -->
-                            <TextBlock x:Name="IconText" Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}" 
-                                       FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{TemplateBinding Foreground}"/>
+                            <TextBlock x:Name="IconText" Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}"
+                                       FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
                             <!-- Text -->
                             <ContentPresenter Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left"
                                               TextBlock.FontWeight="SemiBold" TextBlock.FontSize="14"/>
-                            
+
                             <!-- Selection indicator -->
-                            <Rectangle x:Name="Indicator" Width="4" Height="0" HorizontalAlignment="Left" 
-                                       VerticalAlignment="Center" Fill="{StaticResource PrimaryAccentBrush}" 
+                            <Rectangle x:Name="Indicator" Width="4" Height="0" HorizontalAlignment="Left"
+                                       VerticalAlignment="Center" Fill="{StaticResource PrimaryAccentBrush}"
                                        RadiusX="2" RadiusY="2" Margin="-15,0,0,0" Opacity="0" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <EventTrigger RoutedEvent="MouseEnter">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <ColorAnimation Storyboard.TargetName="ContainerBorder" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                    To="#0FFFFFFF" Duration="0:0:0.1" />
-                                    <ColorAnimation Storyboard.TargetProperty="(Control.Foreground).(SolidColorBrush.Color)"
-                                                    To="#FFFFFF" Duration="0:0:0.1" />
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                        <EventTrigger RoutedEvent="MouseLeave">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <ColorAnimation Storyboard.TargetName="ContainerBorder" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                    To="#00FFFFFF" Duration="0:0:0.15" />
-                                    <!-- Use a binding logic or let IsChecked override handle the foreground fallback -->
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                        
+                        <!-- Hover state -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ContainerBorder" Property="Background" Value="#0FFFFFFF"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter TargetName="IconText" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        </Trigger>
+
+                        <!-- Checked state (listed after hover so it takes priority) -->
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="ContainerBorder" Property="Background" Value="#1AFFFFFF"/>
                             <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
@@ -177,6 +166,17 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
+
+                        <!-- Checked + Hover combined -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="True"/>
+                                <Condition Property="IsMouseOver" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ContainerBorder" Property="Background" Value="#22FFFFFF"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
+                            <Setter TargetName="IconText" Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

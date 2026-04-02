@@ -2,12 +2,15 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Catalyst"
+             xmlns:converters="clr-namespace:Catalyst.Converters"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Dark.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <converters:PlaytimeConverter x:Key="PlaytimeConverter" />
+            <converters:PageVisibilityConverter x:Key="PageVisibilityConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -5,11 +5,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:Catalyst.ViewModels"
         xmlns:views="clr-namespace:Catalyst.Views"
+        xmlns:pages="clr-namespace:Catalyst.Views.Pages"
         mc:Ignorable="d" Background="{StaticResource WindowBackgroundBrush}"
         Title="{Binding Title}" Height="720" Width="1280" WindowStartupLocation="CenterScreen">
-    
+
     <WindowChrome.WindowChrome>
-        <WindowChrome GlassFrameThickness="0" CornerRadius="8" CaptionHeight="32" 
+        <WindowChrome GlassFrameThickness="0" CornerRadius="8" CaptionHeight="32"
                       UseAeroCaptionButtons="False" ResizeBorderThickness="6"/>
     </WindowChrome.WindowChrome>
 
@@ -22,7 +23,7 @@
             <RowDefinition Height="32"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
@@ -31,28 +32,34 @@
         <!-- Custom Title Bar -->
         <Grid Grid.Row="0" Grid.ColumnSpan="2" Background="{StaticResource SidebarBackgroundBrush}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0,0,0">
-                <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="14" 
+                <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="14"
                            Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock Text="Catalyst" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
-                <Button Style="{StaticResource TitleBarButtonStyle}" Content="&#xE921;" Click="MinimizeButton_Click"/>
-                <Button Style="{StaticResource TitleBarButtonStyle}" Content="&#xE922;" Click="MaximizeButton_Click"/>
-                <Button Style="{StaticResource TitleBarCloseButtonStyle}" Content="&#xE8BB;" Click="CloseButton_Click"/>
+                <Button Style="{StaticResource TitleBarButtonStyle}" Click="MinimizeButton_Click">
+                    <TextBlock Text="&#xE921;" FontFamily="{StaticResource IconFont}" FontSize="12"/>
+                </Button>
+                <Button Style="{StaticResource TitleBarButtonStyle}" Click="MaximizeButton_Click">
+                    <TextBlock Text="&#xE922;" FontFamily="{StaticResource IconFont}" FontSize="12"/>
+                </Button>
+                <Button Style="{StaticResource TitleBarCloseButtonStyle}" Click="CloseButton_Click">
+                    <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="12"/>
+                </Button>
             </StackPanel>
         </Grid>
 
         <!-- Sidebar Navigation -->
         <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SidebarBackgroundBrush}">
             <StackPanel Margin="0,15,0,0">
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Home" Tag="&#xE80F;"/>
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Library" Tag="&#xE8F1;" IsChecked="True"/>
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Recent" Tag="&#xE81C;"/>
+                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Home" Tag="&#xE80F;" Checked="NavButton_Checked"/>
+                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Library" Tag="&#xE8F1;" IsChecked="True" Checked="NavButton_Checked"/>
+                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Recent" Tag="&#xE81C;" Checked="NavButton_Checked"/>
                 <Separator Background="{StaticResource SeparatorBrush}" Margin="20,10"/>
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Settings" Tag="&#xE713;"/>
+                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Settings" Tag="&#xE713;" Checked="NavButton_Checked"/>
                 <Separator Background="{StaticResource SeparatorBrush}" Margin="20,10"/>
-                
+
                 <!-- Action Button -->
                 <Button Command="{Binding ScanDirectoryCommand}" Background="Transparent" BorderThickness="0" Margin="10,2" Cursor="Hand" Height="40">
                     <Button.Template>
@@ -95,9 +102,14 @@
             </StackPanel>
         </Border>
 
-        <!-- Main Content Area (Library View placeholder) -->
+        <!-- Main Content Area -->
         <Grid Grid.Row="1" Grid.Column="1" Background="{StaticResource WindowBackgroundBrush}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="20">
+            <!-- Home Page -->
+            <pages:HomePage Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Home}"/>
+
+            <!-- Library Page -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="20"
+                          Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Library}">
                 <ItemsControl ItemsSource="{Binding Games}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -111,6 +123,12 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+
+            <!-- Recent Page -->
+            <pages:RecentPage Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Recent}"/>
+
+            <!-- Settings Page -->
+            <pages:SettingsPage Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Settings}"/>
         </Grid>
     </Grid>
 </Window>

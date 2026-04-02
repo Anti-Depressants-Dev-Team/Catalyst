@@ -1,24 +1,23 @@
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using Catalyst.ViewModels;
 
 namespace Catalyst;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
     public MainWindow()
     {
         InitializeComponent();
+        Closing += MainWindow_Closing;
+    }
+
+    private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+        {
+            await vm.SaveAsync();
+        }
     }
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
@@ -34,5 +33,13 @@ public partial class MainWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void NavButton_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton rb && DataContext is MainWindowViewModel vm)
+        {
+            vm.CurrentPageTag = rb.Content?.ToString() ?? "Library";
+        }
     }
 }

@@ -53,7 +53,7 @@
                 <StackPanel Grid.Row="1" Margin="10">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" 
                                Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="0 hrs on record" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding TotalTimePlayed, Converter={StaticResource PlaytimeConverter}}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>

@@ -1,0 +1,44 @@
+<UserControl x:Class="Catalyst.Views.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <Grid Margin="30">
+        <StackPanel VerticalAlignment="Top">
+            <TextBlock Text="Welcome to Catalyst" FontSize="28" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+            <TextBlock Text="Your unified game library" FontSize="16"
+                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,30"/>
+
+            <StackPanel Orientation="Horizontal">
+                <!-- Games Count Card -->
+                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="12"
+                        Padding="24,20" Margin="0,0,16,0" MinWidth="180">
+                    <StackPanel>
+                        <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="24"
+                                   Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding Games.Count}" FontSize="32" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Games in Library" FontSize="14"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recent Activity Card -->
+                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="12"
+                        Padding="24,20" Margin="0,0,16,0" MinWidth="180">
+                    <StackPanel>
+                        <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="24"
+                                   Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding RecentGames.Count}" FontSize="32" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Recently Played" FontSize="14"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

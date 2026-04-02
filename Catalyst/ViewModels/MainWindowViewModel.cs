@@ -1,8 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Win32;
+using Catalyst.Helpers;
 using Catalyst.Models;
 using Catalyst.Services;
 
@@ -11,6 +13,8 @@ namespace Catalyst.ViewModels;
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly GameScannerService _scannerService = new();
+    private readonly DataService _dataService = new();
+    private readonly SessionTrackerService _sessionTracker = new();
 
     [ObservableProperty]
     public partial string Title { get; set; } = "Catalyst";
@@ -18,26 +22,56 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial ObservableCollection<Game> Games { get; set; } = [];
 
+    [ObservableProperty]
+    public partial string CurrentPageTag { get; set; } = "Library";
+
+    public ObservableCollection<Game> RecentGames { get; } = [];
+
     public MainWindowViewModel()
     {
-        // Mock data
-        Games.Add(new Game
+        _sessionTracker.SessionEnded += OnSessionEnded;
+        _ = InitializeAsync();
+    }
+
+    private async Task InitializeAsync()
+    {
+        var loaded = await _dataService.LoadGamesAsync();
+        foreach (var game in loaded)
         {
-            Name = "Counter-Strike 2",
-            Description = "A tactical shooter.",
-            Type = GameType.Steam,
-            Command = "steam://rungameid/730"
-        });
+            Games.Add(game);
+        }
+        UpdateRecentGames();
+    }
+
+    public async Task SaveAsync()
+    {
+        _sessionTracker.StopTracking();
+        await _dataService.SaveGamesAsync(Games);
+    }
+
+    private void UpdateRecentGames()
+    {
+        RecentGames.Clear();
+        foreach (var game in Games.Where(g => g.LastTimePlayed > 0).OrderByDescending(g => g.LastTimePlayed))
+        {
+            RecentGames.Add(game);
+        }
+    }
+
+    private void OnSessionEnded(Game game, System.TimeSpan elapsed)
+    {
+        game.TotalTimePlayed += (long)elapsed.TotalSeconds;
+        game.LastTimePlayed = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        UpdateRecentGames();
+        _ = _dataService.SaveGamesAsync(Games);
     }
 
     [RelayCommand]
     private void LaunchGame(Game game)
     {
-        if (game != null)
-        {
-            // Placeholder logic
-            System.Diagnostics.Debug.WriteLine($"Launching {game.Name}...");
-        }
+        if (game is null || _sessionTracker.IsTracking) return;
+        var process = GameLauncherHelper.Launch(game);
+        _sessionTracker.StartTracking(game, process);
     }
 
     [RelayCommand]
@@ -56,6 +90,7 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 Games.Add(game);
             }
+            await _dataService.SaveGamesAsync(Games);
         }
     }
 }
