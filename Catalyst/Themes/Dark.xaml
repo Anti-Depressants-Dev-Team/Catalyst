@@ -6,31 +6,31 @@
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <!-- Colors & Brushes -->
-    <Color x:Key="WindowBackgroundColor">#171719</Color>
+    <Color x:Key="WindowBackgroundColor">#0E0E12</Color>
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}" />
 
-    <Color x:Key="SidebarBackgroundColor">#121214</Color>
+    <Color x:Key="SidebarBackgroundColor">#0A0A0E</Color>
     <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="{StaticResource SidebarBackgroundColor}" />
 
-    <Color x:Key="PrimaryAccentColor">#5C4DFF</Color>
+    <Color x:Key="PrimaryAccentColor">#3B82F6</Color>
     <SolidColorBrush x:Key="PrimaryAccentBrush" Color="{StaticResource PrimaryAccentColor}" />
     
-    <Color x:Key="PrimaryAccentHoverColor">#7265FF</Color>
+    <Color x:Key="PrimaryAccentHoverColor">#60A5FA</Color>
     <SolidColorBrush x:Key="PrimaryAccentHoverBrush" Color="{StaticResource PrimaryAccentHoverColor}" />
 
     <Color x:Key="TextPrimaryColor">#FFFFFF</Color>
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
 
-    <Color x:Key="TextSecondaryColor">#A8A8A8</Color>
+    <Color x:Key="TextSecondaryColor">#8B8B9E</Color>
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
 
-    <Color x:Key="CardBackgroundColor">#1F1F22</Color>
+    <Color x:Key="CardBackgroundColor">#16161C</Color>
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource CardBackgroundColor}" />
     
-    <Color x:Key="CardHoverColor">#28282D</Color>
+    <Color x:Key="CardHoverColor">#1E1E26</Color>
     <SolidColorBrush x:Key="CardHoverBrush" Color="{StaticResource CardHoverColor}" />
 
-    <Color x:Key="SeparatorColor">#2D2D30</Color>
+    <Color x:Key="SeparatorColor">#1E1E28</Color>
     <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource SeparatorColor}" />
 
     <Color x:Key="WindowButtonHoverColor">#33FFFFFF</Color>
@@ -38,6 +38,14 @@
     
     <Color x:Key="WindowCloseHoverColor">#E81123</Color>
     <SolidColorBrush x:Key="WindowCloseHoverBrush" Color="{StaticResource WindowCloseHoverColor}" />
+
+    <!-- Statistics card background -->
+    <Color x:Key="StatsCardBackgroundColor">#141420</Color>
+    <SolidColorBrush x:Key="StatsCardBackgroundBrush" Color="{StaticResource StatsCardBackgroundColor}" />
+
+    <!-- Sidebar icon button colors -->
+    <Color x:Key="SidebarIconActiveColor">#3B82F6</Color>
+    <SolidColorBrush x:Key="SidebarIconActiveBrush" Color="{StaticResource SidebarIconActiveColor}" />
 
     <!-- Default TextBlock Style -->
     <Style TargetType="TextBlock">
@@ -98,55 +106,66 @@
         </Setter>
     </Style>
 
-    <!-- Sidebar Navigation Buttons -->
-    <Style x:Key="SidebarNavButtonStyle" TargetType="RadioButton">
+    <!-- Title Bar Icon Button (Search, Store) -->
+    <Style x:Key="TitleBarIconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-        <Setter Property="Margin" Value="10,2"/>
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sidebar Icon-Only Navigation Button -->
+    <Style x:Key="SidebarIconButtonStyle" TargetType="RadioButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="0,2"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="ContainerBorder" Background="Transparent" CornerRadius="20" Padding="15,0">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="30" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <!-- Icon -->
-                            <TextBlock x:Name="IconText" Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}"
-                                       FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                       Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <!-- Text -->
-                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                              TextBlock.FontWeight="SemiBold" TextBlock.FontSize="14"/>
-
-                            <!-- Selection indicator -->
-                            <Rectangle x:Name="Indicator" Width="4" Height="0" HorizontalAlignment="Left"
-                                       VerticalAlignment="Center" Fill="{StaticResource PrimaryAccentBrush}"
-                                       RadiusX="2" RadiusY="2" Margin="-15,0,0,0" Opacity="0" />
-                        </Grid>
-                    </Border>
+                    <Grid Background="Transparent">
+                        <Border x:Name="IndicatorBorder" Width="3" Height="0" HorizontalAlignment="Left"
+                                CornerRadius="0,2,2,0" Opacity="0">
+                            <Border.Background>
+                                <SolidColorBrush Color="{StaticResource PrimaryAccentColor}"/>
+                            </Border.Background>
+                        </Border>
+                        <TextBlock x:Name="IconText" Text="{TemplateBinding Tag}" 
+                                   FontFamily="{StaticResource IconFont}" FontSize="16"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
-                        <!-- Hover state -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ContainerBorder" Property="Background" Value="#0FFFFFFF"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                             <Setter TargetName="IconText" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                         </Trigger>
-
-                        <!-- Checked state (listed after hover so it takes priority) -->
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="ContainerBorder" Property="Background" Value="#1AFFFFFF"/>
-                            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
-                            <Setter TargetName="IconText" Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
+                            <Setter TargetName="IconText" Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
+                                        <DoubleAnimation Storyboard.TargetName="IndicatorBorder" Storyboard.TargetProperty="Opacity"
                                                          To="1" Duration="0:0:0.15" />
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Height"
+                                        <DoubleAnimation Storyboard.TargetName="IndicatorBorder" Storyboard.TargetProperty="Height"
                                                          From="0" To="20" Duration="0:0:0.2">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
@@ -158,26 +177,56 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
+                                        <DoubleAnimation Storyboard.TargetName="IndicatorBorder" Storyboard.TargetProperty="Opacity"
                                                          To="0" Duration="0:0:0.1" />
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Height"
+                                        <DoubleAnimation Storyboard.TargetName="IndicatorBorder" Storyboard.TargetProperty="Height"
                                                          To="0" Duration="0:0:0.1" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-
-                        <!-- Checked + Hover combined -->
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsChecked" Value="True"/>
-                                <Condition Property="IsMouseOver" Value="True"/>
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="ContainerBorder" Property="Background" Value="#22FFFFFF"/>
-                            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
-                            <Setter TargetName="IconText" Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
-                        </MultiTrigger>
                     </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Keep SidebarNavButtonStyle for backwards compat (unused but referenced) -->
+    <Style x:Key="SidebarNavButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource SidebarIconButtonStyle}"/>
+
+    <!-- Scrollbar Styling -->
+    <Style TargetType="ScrollViewer">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ScrollContentPresenter Grid.Column="0" Grid.Row="0" 
+                                                 CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   Grid.Column="1" Grid.Row="0"
+                                   Orientation="Vertical"
+                                   Value="{TemplateBinding VerticalOffset}"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                                   Width="6" Opacity="0.3"/>
+                        <ScrollBar x:Name="PART_HorizontalScrollBar"
+                                   Grid.Column="0" Grid.Row="1"
+                                   Orientation="Horizontal"
+                                   Value="{TemplateBinding HorizontalOffset}"
+                                   Maximum="{TemplateBinding ScrollableWidth}"
+                                   ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                                   Height="6" Opacity="0.3"/>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

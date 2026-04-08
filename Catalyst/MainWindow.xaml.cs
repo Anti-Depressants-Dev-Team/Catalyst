@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using Catalyst.ViewModels;
 
 namespace Catalyst;
@@ -39,7 +40,17 @@ public partial class MainWindow : Window
     {
         if (sender is RadioButton rb && DataContext is MainWindowViewModel vm)
         {
-            vm.CurrentPageTag = rb.Content?.ToString() ?? "Library";
+            // Map named controls to page tags
+            var pageTag = rb.Name switch
+            {
+                "NavHome" => "Home",
+                "NavStats" => "Library",
+                "NavRecent" => "Recent",
+                "NavSettings" => "Settings",
+                "NavProfiles" => "Home",
+                _ => "Home"
+            };
+            vm.CurrentPageTag = pageTag;
         }
     }
 }

@@ -22,9 +22,14 @@ public class Monitor
 public partial class Game : ObservableObject
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
-    public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string CoverFilePath { get; set; } = string.Empty;
+    [ObservableProperty]
+    public partial string Name { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string Description { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CoverFilePath { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial long TotalTimePlayed { get; set; }
@@ -38,8 +43,11 @@ public partial class Game : ObservableObject
     public GameType Type { get; set; } = GameType.Win32;
     public Monitor? DefaultMonitor { get; set; }
 
-    public bool IsFavorite { get; set; }
-    public bool IsHidden { get; set; }
+    [ObservableProperty]
+    public partial bool IsFavorite { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsHidden { get; set; }
 
     public List<Tag> Tags { get; set; } = [];
 }

@@ -1,0 +1,251 @@
+<UserControl x:Class="Catalyst.Views.Pages.GameDetailPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="280"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Hero Banner (cover image stretched) -->
+            <Grid Grid.Row="0" ClipToBounds="True">
+                <Rectangle Fill="#12121A"/>
+                <Image Source="{Binding SelectedGame.CoverFilePath}" Stretch="UniformToFill"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality" Opacity="0.6"/>
+                <!-- Gradient overlay from bottom -->
+                <Border VerticalAlignment="Bottom" Height="160">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="#FF0E0E12" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <!-- Gradient overlay from top -->
+                <Border VerticalAlignment="Top" Height="80">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#990E0E12" Offset="0"/>
+                            <GradientStop Color="#00000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+
+            <!-- Content overlapping the banner -->
+            <StackPanel Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Top" Margin="40,200,40,40">
+
+                <!-- Game Title -->
+                <TextBlock Text="{Binding SelectedGame.Name}" FontSize="32" FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"
+                           TextWrapping="Wrap"/>
+
+                <!-- Action Row: Play button + Stats -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,28">
+                    <!-- Play/Stop Button -->
+                    <Button Command="{Binding LaunchGameCommand}" CommandParameter="{Binding SelectedGame}"
+                            Cursor="Hand" Margin="0,0,16,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="PlayBtnBg" Background="{StaticResource PrimaryAccentBrush}" 
+                                        CornerRadius="6" Padding="20,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="BtnIcon" Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                                   Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock x:Name="BtnText" Text="PLAY" FontSize="14" FontWeight="Bold"
+                                                   Foreground="White" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="PlayBtnBg" Property="Opacity" Value="0.85"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="PlayBtnBg" Property="Opacity" Value="0.7"/>
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsSelectedGameRunning}" Value="True">
+                                        <Setter TargetName="PlayBtnBg" Property="Background" Value="#CC0000"/>
+                                        <Setter TargetName="BtnIcon" Property="Text" Value="&#xE71A;"/>
+                                        <Setter TargetName="BtnText" Property="Text" Value="STOP"/>
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Favorite Toggle -->
+                    <Button Command="{Binding ToggleFavoriteCommand}" Cursor="Hand" Margin="0,0,24,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="FavBg" Background="#1C1C2A" CornerRadius="6" Padding="10,8" 
+                                        BorderBrush="#2A2A3E" BorderThickness="1">
+                                    <TextBlock Text="&#xE728;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                               Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="FavBg" Property="Background" Value="#24243A"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Separator -->
+                    <Rectangle Width="1" Height="28" Fill="#2A2A3E" Margin="0,0,24,0" VerticalAlignment="Center"/>
+
+                    <!-- Last Use -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,32,0" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                   Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Last use" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding SelectedGameLastPlayed}" FontSize="13" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Time Played -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE916;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                   Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Time played" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding SelectedGameTimePlayed}" FontSize="13" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right side action buttons (pin + edit) -->
+                <Grid Margin="0,-80,0,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Pin/Favorite button -->
+                        <!-- Pin/Favorite button -->
+                        <Button Command="{Binding ToggleFavoriteCommand}" Cursor="Hand" Margin="0,0,8,0" ToolTip="Toggle Favorite">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="PinBg" Background="#1C1C2A" CornerRadius="6" Padding="10,10" 
+                                            BorderBrush="#2A2A3E" BorderThickness="1">
+                                        <TextBlock x:Name="PinIcon" Text="&#xE718;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="PinBg" Property="Background" Value="#24243A"/>
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding SelectedGame.IsFavorite}" Value="True">
+                                            <Setter TargetName="PinIcon" Property="Text" Value="&#xEB52;" />
+                                            <Setter TargetName="PinIcon" Property="Foreground" Value="#E2C227" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <!-- Edit button -->
+                        <!-- Edit button -->
+                        <Button Command="{Binding EditGameCommand}" CommandParameter="{Binding SelectedGame}" Cursor="Hand" ToolTip="Edit Game">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="EditBg" Background="#1C1C2A" CornerRadius="6" Padding="10,10" 
+                                            BorderBrush="#2A2A3E" BorderThickness="1">
+                                        <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="EditBg" Property="Background" Value="#24243A"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Divider -->
+                <Rectangle Height="1" Fill="#1E1E2E" Margin="0,8,0,24"/>
+
+                <!-- About Section -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="About" FontSize="16" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SelectedGame.Description}" FontSize="13" LineHeight="22"
+                           Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                           Margin="0,0,0,28" MaxWidth="600" HorizontalAlignment="Left"/>
+
+                <!-- Divider -->
+                <Rectangle Height="1" Fill="#1E1E2E" Margin="0,0,0,24"/>
+
+                <!-- Game Info Section -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="Details" FontSize="16" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+
+                <!-- Info Grid -->
+                <Grid Margin="0,0,0,28">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Type" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedGame.Type}" FontSize="12"
+                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Executable" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedGame.ProcessName}" FontSize="12"
+                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Location" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedGame.Command}" FontSize="12"
+                               Foreground="#55556A" Margin="0,0,0,8" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding SelectedGame.Command}"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Favorite" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" FontSize="12"
+                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="No"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedGame.IsFavorite}" Value="True">
+                                        <Setter Property="Text" Value="Yes ★"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <!-- Bottom spacing -->
+                <Border Height="40"/>
+
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

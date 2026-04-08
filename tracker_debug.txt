@@ -1,0 +1,5 @@
+[18:07:45] [StopProcess] Attempting to stop process: 'Astro'
+[18:07:45] [StopProcess] Direct process already exited.
+[18:07:45] [StopProcess] Found 1 processes matching 'Astro'
+[18:07:45] [StopProcess] Killing process ID 17104 by name...
+[18:07:45] [StopProcess] Successfully killed process ID 17104 by name.

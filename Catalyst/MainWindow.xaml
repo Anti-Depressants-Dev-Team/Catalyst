@@ -10,8 +10,9 @@
         Title="{Binding Title}" Height="720" Width="1280" WindowStartupLocation="CenterScreen">
 
     <WindowChrome.WindowChrome>
-        <WindowChrome GlassFrameThickness="0" CornerRadius="8" CaptionHeight="32"
-                      UseAeroCaptionButtons="False" ResizeBorderThickness="6"/>
+        <WindowChrome GlassFrameThickness="0,0,0,1" CornerRadius="0" CaptionHeight="36"
+                      UseAeroCaptionButtons="False" ResizeBorderThickness="6"
+                      NonClientFrameEdges="None"/>
     </WindowChrome.WindowChrome>
 
     <Window.DataContext>
@@ -20,24 +21,71 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="32"/>
+            <RowDefinition Height="36"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="40"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Custom Title Bar -->
         <Grid Grid.Row="0" Grid.ColumnSpan="2" Background="{StaticResource SidebarBackgroundBrush}">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0,0,0">
-                <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="14"
-                           Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <TextBlock Text="Catalyst" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}"/>
+            <!-- App title on the left -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="50,0,0,0">
             </StackPanel>
 
+            <!-- Center: Search Bar (shown when active) -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" 
+                    Background="#1A1A26" CornerRadius="6" Padding="8,4" MinWidth="300"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSearchVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="4,0,8,0"/>
+                    <TextBox Grid.Column="1" x:Name="SearchBox"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent" BorderThickness="0" CaretBrush="White"
+                             Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"
+                             VerticalAlignment="Center" Padding="0,2"/>
+                    <Button Grid.Column="2" Command="{Binding ToggleSearchCommand}"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Padding="4,2" VerticalAlignment="Center">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <ContentPresenter/>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Right side: search, store, separator, window buttons -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource TitleBarIconButtonStyle}" Command="{Binding ToggleSearchCommand}">
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                </Button>
+                <Button Style="{StaticResource TitleBarIconButtonStyle}">
+                    <TextBlock Text="&#xE7BF;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                </Button>
+                <Rectangle Width="1" Height="16" Fill="{StaticResource SeparatorBrush}" Margin="6,0" VerticalAlignment="Center"/>
                 <Button Style="{StaticResource TitleBarButtonStyle}" Click="MinimizeButton_Click">
                     <TextBlock Text="&#xE921;" FontFamily="{StaticResource IconFont}" FontSize="12"/>
                 </Button>
@@ -50,85 +98,165 @@
             </StackPanel>
         </Grid>
 
-        <!-- Sidebar Navigation -->
-        <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SidebarBackgroundBrush}">
-            <StackPanel Margin="0,15,0,0">
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Home" Tag="&#xE80F;" Checked="NavButton_Checked"/>
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Library" Tag="&#xE8F1;" IsChecked="True" Checked="NavButton_Checked"/>
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Recent" Tag="&#xE81C;" Checked="NavButton_Checked"/>
-                <Separator Background="{StaticResource SeparatorBrush}" Margin="20,10"/>
-                <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="Settings" Tag="&#xE713;" Checked="NavButton_Checked"/>
-                <Separator Background="{StaticResource SeparatorBrush}" Margin="20,10"/>
+        <!-- Sidebar Navigation (icon-only) -->
+        <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Background="{StaticResource SidebarBackgroundBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Top navigation icons -->
+                <StackPanel Grid.Row="0" Margin="0,46,0,0">
+                    <RadioButton Style="{StaticResource SidebarIconButtonStyle}" Tag="&#xE80F;" IsChecked="True" Checked="NavButton_Checked" x:Name="NavHome" ToolTip="Home"/>
+                    <RadioButton Style="{StaticResource SidebarIconButtonStyle}" Tag="&#xE9D9;" Checked="NavButton_Checked" x:Name="NavStats" ToolTip="Library"/>
+                    <RadioButton Style="{StaticResource SidebarIconButtonStyle}" Tag="&#xE81C;" Checked="NavButton_Checked" x:Name="NavRecent" ToolTip="Recent"/>
+                    <RadioButton Style="{StaticResource SidebarIconButtonStyle}" Tag="&#xE716;" Checked="NavButton_Checked" x:Name="NavProfiles" ToolTip="Profiles"/>
+                    <!-- Scan System button -->
+                    <Button Width="40" Height="40" Margin="0,2" Cursor="Hand"
+                            Command="{Binding ScanSystemCommand}" ToolTip="Scan System for Games"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                    <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#1A1A2E"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#22223A"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
 
-                <!-- Action Button -->
-                <Button Command="{Binding ScanDirectoryCommand}" Background="Transparent" BorderThickness="0" Margin="10,2" Cursor="Hand" Height="40">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="ActionBorder" Background="{TemplateBinding Background}" CornerRadius="20" Padding="15,0">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="&#xE83B;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Scan Folder" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <EventTrigger RoutedEvent="MouseEnter">
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="ActionBorder" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                            To="#1A1A22" Duration="0:0:0.1" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                                <EventTrigger RoutedEvent="MouseLeave">
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="ActionBorder" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                            To="#00000000" Duration="0:0:0.15" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                                <EventTrigger RoutedEvent="PreviewMouseDown">
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="ActionBorder" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                            To="#33FFFFFF" Duration="0:0:0.05" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-            </StackPanel>
+                <!-- Scrollable Recently Played Games -->
+                <Grid Grid.Row="1" Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <!-- Spacer line -->
+                    <Rectangle Fill="#333344" Height="1" Width="20" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding RecentGames}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.SelectGameCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
+                                            CommandParameter="{Binding}" 
+                                            Width="32" Height="32" Margin="0,4" Cursor="Hand"
+                                            ToolTip="{Binding Name}" WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="CardBorder" CornerRadius="6" ClipToBounds="True" Background="#1A1A26">
+                                                    <Image Source="{Binding CoverFilePath}" Stretch="UniformToFill" MaxWidth="32" MaxHeight="32"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="CardBorder" Property="Background" Value="#33ffffff"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="CardBorder" Property="Background" Value="#55ffffff"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Bottom icons: settings -->
+                <StackPanel Grid.Row="2" Margin="0,0,0,10">
+                    <RadioButton Style="{StaticResource SidebarIconButtonStyle}" Tag="&#xE713;" Checked="NavButton_Checked" x:Name="NavSettings" ToolTip="Settings"/>
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!-- Main Content Area -->
         <Grid Grid.Row="1" Grid.Column="1" Background="{StaticResource WindowBackgroundBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
             <!-- Home Page -->
-            <pages:HomePage Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Home}"/>
+            <pages:HomePage Grid.Row="0" Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Home}"/>
 
             <!-- Library Page -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="20"
-                          Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Library}">
-                <ItemsControl ItemsSource="{Binding Games}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <views:GameCardComponent />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+            <pages:LibraryPage Grid.Row="0" Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Library}"/>
 
             <!-- Recent Page -->
-            <pages:RecentPage Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Recent}"/>
+            <pages:RecentPage Grid.Row="0" Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Recent}"/>
 
             <!-- Settings Page -->
-            <pages:SettingsPage Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Settings}"/>
+            <pages:SettingsPage Grid.Row="0" Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Settings}"/>
+
+            <!-- Game Detail Page -->
+            <pages:GameDetailPage Grid.Row="0" Visibility="{Binding CurrentPageTag, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=GameDetail}"/>
+
+            <!-- Back button (visible on GameDetail) -->
+            <Button Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="12,12,0,0" Command="{Binding GoBackFromDetailCommand}" Cursor="Hand"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CurrentPageTag}" Value="GameDetail">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BackBg" Background="#88000000" CornerRadius="6" Padding="10,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                           Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Back" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BackBg" Property="Background" Value="#AA000000"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <!-- Scan Status Bar -->
+            <Border Grid.Row="1" Background="#141420" Padding="16,10">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsScanning}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                               Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding ScanStatusMessage}" FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

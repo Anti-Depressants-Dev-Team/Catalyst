@@ -3,42 +3,171 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:views="clr-namespace:Catalyst.Views"
              mc:Ignorable="d">
 
-    <Grid Margin="30">
-        <StackPanel VerticalAlignment="Top">
-            <TextBlock Text="Welcome to Catalyst" FontSize="28" FontWeight="Bold"
-                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-            <TextBlock Text="Your unified game library" FontSize="16"
-                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,30"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="40,30,40,40">
 
-            <StackPanel Orientation="Horizontal">
-                <!-- Games Count Card -->
-                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="12"
-                        Padding="24,20" Margin="0,0,16,0" MinWidth="180">
-                    <StackPanel>
-                        <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="24"
-                                   Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,10"/>
-                        <TextBlock Text="{Binding Games.Count}" FontSize="32" FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Games in Library" FontSize="14"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                    </StackPanel>
-                </Border>
+            <!-- Greeting -->
+            <TextBlock FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4">
+                <Run Text="Hello, "/><Run Text="{Binding UserDisplayName, Mode=OneWay}"/><Run Text="!"/>
+            </TextBlock>
+            <TextBlock Text="What game do you wanna play?" FontSize="14"
+                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,32"/>
 
-                <!-- Recent Activity Card -->
-                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="12"
-                        Padding="24,20" Margin="0,0,16,0" MinWidth="180">
-                    <StackPanel>
-                        <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="24"
-                                   Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,10"/>
-                        <TextBlock Text="{Binding RecentGames.Count}" FontSize="32" FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Recently Played" FontSize="14"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                    </StackPanel>
-                </Border>
+            <!-- ★ Favorites Section -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBlock Text="&#xE734;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="Favorites" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
             </StackPanel>
+            <ItemsControl ItemsSource="{Binding FavoriteGames}" Margin="0,0,0,8">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <views:GameThumbnailCard Margin="0,0,14,0"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Empty state for favorites -->
+            <TextBlock Text="No favorite games yet. Mark games as favorites to see them here."
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding FavoriteGames.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- Spacer -->
+            <Border Height="18"/>
+
+            <!-- ⏱ Games recently played Section -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="Games recently played" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding RecentGames}" Margin="0,0,0,8">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <views:GameThumbnailCard Margin="0,0,14,0"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Empty state for recent -->
+            <TextBlock Text="No recently played games yet. Start playing to see them here."
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RecentGames.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- Spacer -->
+            <Border Height="18"/>
+
+            <!-- ♥ You may like Section -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBlock Text="&#xEB51;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="You may like..." FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Games}" Margin="0,0,0,8">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <views:GameThumbnailCard Margin="0,0,14,14"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Empty state for you may like -->
+            <TextBlock Text="Add games to your library to get recommendations."
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Games.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- Spacer -->
+            <Border Height="18"/>
+
+            <!-- 📊 Statistics Section -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="Statistics" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+            </StackPanel>
+            <Border Background="{StaticResource StatsCardBackgroundBrush}" CornerRadius="12" Padding="32,28" Margin="0,0,0,30">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Top">
+                        <TextBlock Text="TOTAL TIME PLAYED" FontSize="12" FontWeight="SemiBold" 
+                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding TotalPlaytimeFormatted}" FontSize="52" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,20"/>
+
+                        <!-- Mini bar chart visualization -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,10,0,0">
+                            <Rectangle Width="16" Height="22" Fill="#2A2A3A" RadiusX="3" RadiusY="3" Margin="0,0,5,0" VerticalAlignment="Bottom"/>
+                            <Rectangle Width="16" Height="38" Fill="#2A2A3A" RadiusX="3" RadiusY="3" Margin="0,0,5,0" VerticalAlignment="Bottom"/>
+                            <Rectangle Width="16" Height="55" Fill="{StaticResource PrimaryAccentBrush}" RadiusX="3" RadiusY="3" Margin="0,0,5,0" VerticalAlignment="Bottom" Opacity="0.7"/>
+                            <Rectangle Width="16" Height="30" Fill="#2A2A3A" RadiusX="3" RadiusY="3" Margin="0,0,5,0" VerticalAlignment="Bottom"/>
+                            <Rectangle Width="16" Height="45" Fill="#2A2A3A" RadiusX="3" RadiusY="3" Margin="0,0,5,0" VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Right side: games count -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="40,0,0,0">
+                        <Border Background="#1A1A26" CornerRadius="10" Padding="24,18" MinWidth="180">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Games.Count}" FontSize="40" FontWeight="Bold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Games in Library" FontSize="13" 
+                                           Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
         </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </UserControl>
